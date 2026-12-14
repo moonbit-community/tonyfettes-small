@@ -17,7 +17,7 @@ pub fn bytes(bytes : BytesView) -> SmallBytes {
       off
     }
     let len = old_len.to_uint64() << 56
-    SmallBytes::{ buf: None, off, len }
+    SmallBytes::{ buf: None, off, len, }
   } else if old_len < 16 {
     let new_off = bytes.unsafe_get(0).to_uint64() |
       (bytes.unsafe_get(1).to_uint64() << 8) |
@@ -34,12 +34,12 @@ pub fn bytes(bytes : BytesView) -> SmallBytes {
       new_len
     }
     let len = (old_len.to_uint64() << 56) | new_len
-    SmallBytes::{ buf: None, off: new_off, len }
+    SmallBytes::{ buf: None, off: new_off, len, }
   } else {
     let old_buf = bytes.data()
     if old_len <= old_buf.length() / 2 {
       let new_buf = bytes.to_owned()
-      SmallBytes::{ buf: Some(new_buf), off: 0, len: old_len.to_uint64() }
+      SmallBytes::{ buf: Some(new_buf), off: 0, len: old_len.to_uint64(), }
     } else {
       SmallBytes::{
         buf: Some(old_buf),
@@ -51,7 +51,7 @@ pub fn bytes(bytes : BytesView) -> SmallBytes {
 }
 
 ///|
-pub fn SmallBytes::length(self : SmallBytes) -> Int {
+pub fn SmallBytes::length(self : SmallBytes) -> Int32 {
   match self.buf {
     None => ((self.len & 0xFF00000000000000) >> 56).to_int()
     Some(_) => self.len.to_int()
@@ -59,10 +59,11 @@ pub fn SmallBytes::length(self : SmallBytes) -> Int {
 }
 
 ///|
-pub fn SmallBytes::op_as_view(
+#alias("_[_:_]")
+pub fn SmallBytes::view(
   self : SmallBytes,
-  start? : Int = 0,
-  end? : Int,
+  start~ : Int32 = 0,
+  end? : Int32,
 ) -> SmallBytes {
   match self.buf {
     None => {
@@ -81,12 +82,12 @@ pub fn SmallBytes::op_as_view(
         let new_off = ((old_len & mask) << (64 - bits)) | (self.off >> bits)
         let new_len = ((old_len & 0x00FFFFFFFFFFFFFF) >> bits) |
           ((end - start).to_uint64() << 56)
-        SmallBytes::{ buf: None, off: new_off, len: new_len }
+        SmallBytes::{ buf: None, off: new_off, len: new_len, }
       } else {
         let bits = (start - 8) * 8
         let new_off = (old_len & 0x00FFFFFFFFFFFFFF) >> bits
         let new_len = (end - start).to_uint64() << 56
-        SmallBytes::{ buf: None, off: new_off, len: new_len }
+        SmallBytes::{ buf: None, off: new_off, len: new_len, }
       }
     }
     Some(buf) => {
@@ -107,7 +108,7 @@ pub fn SmallBytes::op_as_view(
           off
         }
         let new_len = sem_len.to_uint64() << 56
-        SmallBytes::{ buf: None, off: new_off, len: new_len }
+        SmallBytes::{ buf: None, off: new_off, len: new_len, }
       } else if sem_len < 16 {
         let new_off = buf.unsafe_get(self.off.to_int() + start).to_uint64() |
           (buf.unsafe_get(self.off.to_int() + start + 1).to_uint64() << 8) |
@@ -124,7 +125,7 @@ pub fn SmallBytes::op_as_view(
           new_len
         }
         let new_len = (sem_len.to_uint64() << 56) | new_len
-        SmallBytes::{ buf: None, off: new_off, len: new_len }
+        SmallBytes::{ buf: None, off: new_off, len: new_len, }
       } else {
         SmallBytes::{
           buf: Some(buf),
@@ -137,7 +138,8 @@ pub fn SmallBytes::op_as_view(
 }
 
 ///|
-pub fn SmallBytes::op_get(self : SmallBytes, index : Int) -> Byte {
+#alias("_[_]")
+pub fn SmallBytes::at(self : SmallBytes, index : Int32) -> Byte {
   guard index >= 0 && index < self.length() else {
     abort("SmallBytes::op_get: index out of bounds")
   }
@@ -153,7 +155,7 @@ pub fn SmallBytes::op_get(self : SmallBytes, index : Int) -> Byte {
 }
 
 ///|
-pub impl Eq for SmallBytes with equal(self : SmallBytes, other : SmallBytes) -> Bool {
+pub impl Eq for SmallBytes with fn equal(self : SmallBytes, other : SmallBytes) -> Bool {
   match self.buf {
     None => self.off == other.off && self.len == other.len
     Some(b1) => {
