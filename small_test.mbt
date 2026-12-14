@@ -131,7 +131,7 @@ test "bench/test" {
     }
   }
   let needle : BytesView = b"magna"
-  fn find(haystack : Array[BytesView], needle : BytesView) -> Int? {
+  fn find(haystack : Array[BytesView], needle : BytesView) -> Int32? {
     for i, word in haystack {
       if word == needle {
         return Some(i)
@@ -142,7 +142,10 @@ test "bench/test" {
 
   let sso_haystack = haystack.map(w => @small.bytes(w))
   let sso_needle = @small.bytes(needle)
-  fn sso_find(haystack : Array[SmallBytes], needle : SmallBytes) -> Int? {
+  fn sso_find(
+    haystack : Array[@small.SmallBytes],
+    needle : @small.SmallBytes,
+  ) -> Int32? {
     for i, word in haystack {
       if word == needle {
         return Some(i)
@@ -177,7 +180,7 @@ test "bench/split-words" (b : @bench.T) {
     }
   }
   let needle : BytesView = b"magna"
-  fn find(haystack : Array[BytesView], needle : BytesView) -> Int? {
+  fn find(haystack : Array[BytesView], needle : BytesView) -> Int32? {
     for i, word in haystack {
       if word == needle {
         return Some(i)
@@ -188,7 +191,10 @@ test "bench/split-words" (b : @bench.T) {
 
   let sso_haystack = haystack.map(w => @small.bytes(w))
   let sso_needle = @small.bytes(needle)
-  fn sso_find(haystack : Array[SmallBytes], needle : SmallBytes) -> Int? {
+  fn sso_find(
+    haystack : Array[@small.SmallBytes],
+    needle : @small.SmallBytes,
+  ) -> Int32? {
     for i, word in haystack {
       if word == needle {
         return Some(i)
